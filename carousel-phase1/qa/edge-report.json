@@ -1,0 +1,155 @@
+{
+  "broken": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 5,
+    "textFragments": 7,
+    "proseWords": 0,
+    "minimumFontPx": 18,
+    "loadedUsedWebFonts": [],
+    "routes": 0,
+    "errors": [
+      {
+        "rule": "min-font",
+        "element": "Too small",
+        "detail": "18.00px (minimum 30px)"
+      },
+      {
+        "rule": "ancestor-clip",
+        "element": "Text clipped by its container",
+        "detail": "Clipped by DIV"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "text-overlap",
+        "element": "Original label × Overlapping label",
+        "detail": "267.2 × 42.0px"
+      }
+    ],
+    "pass": false
+  },
+  "a1": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 15,
+    "textFragments": 15,
+    "proseWords": 13,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 2,
+    "errors": [],
+    "pass": true
+  },
+  "a4": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 17,
+    "textFragments": 17,
+    "proseWords": 12,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 7,
+    "errors": [],
+    "pass": true
+  },
+  "b1": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 15,
+    "textFragments": 15,
+    "proseWords": 16,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 1,
+    "errors": [],
+    "pass": true
+  },
+  "b4": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 23,
+    "textFragments": 23,
+    "proseWords": 7,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 7,
+    "errors": [],
+    "pass": true
+  },
+  "c1": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 14,
+    "textFragments": 14,
+    "proseWords": 14,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 1,
+    "errors": [],
+    "pass": true
+  },
+  "c4": {
+    "size": [
+      1080,
+      1350
+    ],
+    "textBlocks": 17,
+    "textFragments": 17,
+    "proseWords": 9,
+    "minimumFontPx": 30,
+    "loadedUsedWebFonts": [
+      "Jet",
+      "Space",
+      "Inter"
+    ],
+    "routes": 7,
+    "errors": [],
+    "pass": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "provider": "Stripe",
+  "title": "Webhook retries: charging a customer only once",
+  "scope": "Illustrative checkout. One Stripe account and mode, one full payment effect per order.",
+  "previewSlides": [1, 4],
+  "identifiers": {
+    "order_42": {"entity": "local purchase", "ink": "#1E2542", "paper": "#E4D8B8"},
+    "pi_42": {"entity": "Stripe PaymentIntent", "ink": "#3F6B25", "paper": "#F0F4E4"},
+    "evt_17": {"entity": "Stripe event", "ink": "#5C4638", "paper": "#E4D8B8"}
+  },
+  "cover": {
+    "scenario": "Stripe processed the payment, but the client lost the response.",
+    "evidence": ["S1", "S2", "S3"],
+    "primaryPath": "The interrupted response to checkout",
+    "brandLine": "Receipt went astray."
+  },
+  "sequence": {
+    "lanes": ["Stripe", "Handler", "Postgres"],
+    "messages": [
+      {"from":0,"to":1,"label":"evt_17","state":"message","evidence":["S5"]},
+      {"from":1,"to":2,"label":"Record payment","state":"message","evidence":["P1","fixture"]},
+      {"from":2,"to":1,"label":"COMMIT OK","state":"message","evidence":["P1","fixture"]},
+      {"from":1,"to":0,"label":"2xx lost","state":"lost","evidence":["S6","fixture"]},
+      {"from":0,"to":1,"label":"evt_17 again","state":"highlight","evidence":["S5","fixture"]},
+      {"from":1,"to":2,"label":"Try inbox insert","state":"message","evidence":["fixture"]},
+      {"from":2,"to":1,"label":"Already recorded","state":"message","evidence":["fixture"]}
+    ],
+    "outcome": "One ledger entry, one balance change, one outbox row.",
+    "fixture": "sql/test-output.txt"
+  }
+}
