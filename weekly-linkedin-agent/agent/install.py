@@ -71,35 +71,9 @@ def install():
         call("exec","n8n","rm","-f",remote)
 
 def refresh_templates():
-    from server import db, OUT, IST, make_plan, render
-    from datetime import datetime,timedelta
-    now=datetime.now(IST)
-    monday=now.date()-timedelta(days=now.weekday())
-    dest=OUT/str(monday)
-    old=json.loads((dest/"plan.json").read_text(encoding="utf-8"))
-    if old["mode"]!="Editorial templates":
-        return
-    with db() as conn:
-        blocked={r[0] for r in conn.execute("SELECT topic FROM posts WHERE posted>=?",((now-timedelta(days=42)).isoformat(),))}
-    plan=make_plan(monday,now,blocked)
-    if plan["mode"]=="Editorial templates":
-        raise RuntimeError(str(plan["warnings"]))
-    if [p["key"] for p in old["posts"]]!=[p["key"] for p in plan["posts"]]:
-        raise RuntimeError("Draft topics changed, retaining the original batch")
-    with db() as conn:
-        conn.execute("BEGIN IMMEDIATE")
-        rows=conn.execute("SELECT * FROM posts WHERE week=? ORDER BY id",(str(monday),)).fetchall()
-        if not all(r["status"]=="draft" and r["revision"]==1 for r in rows):
-            raise RuntimeError("Edited drafts preserved")
-        for i,(row,p) in enumerate(zip(rows,plan["posts"]),1):
-            p["id"]=row["id"]
-            render(p,dest/str(i))
-            (dest/str(i)/"caption.txt").write_text(p["caption"]+"\n\n"+p["url"],encoding="utf-8")
-            conn.execute("UPDATE posts SET caption=?,revision=revision+1 WHERE id=?",(p["caption"],p["id"]))
-        tmp=dest/"plan.tmp"
-        tmp.write_text(json.dumps(plan,ensure_ascii=False,indent=2),encoding="utf-8")
-        tmp.replace(dest/"plan.json")
-    print(plan["mode"],plan["qa"])
+    # The single-card template batches this re-rendered were replaced by checked carousels (agent/deck).
+    # To redo a week: queue a spec in decks/queue/, delete that week's row from the weeks table, then run.
+    raise SystemExit("refresh is retired: carousels are rebuilt from decks/queue. See decks/README.md")
 
 def restart():
     if json.load(urlopen("http://127.0.0.1:18787/health",timeout=2)).get("service")!="rajdeep-weekly":
