@@ -1,0 +1,98 @@
+{
+  "id": "RjWeekContent01",
+  "versionId": "8e01c881-b89e-4579-b583-29b294145c53",
+  "name": "Rajdeep · Weekly LinkedIn drafts",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "7c9923bf-8c6d-4d87-8306-e960a9d1a1fc",
+      "name": "Monday at 9 AM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dbd9f9e8-b0ef-4b5e-a831-75422d24a71d",
+      "name": "Generate this week now",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "92a2b4d4-f040-46ad-8bd2-5402eff44218",
+      "name": "Generate and render review batch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:18787/plan",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 1200000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RjWeekLocal01",
+          "name": "Rajdeep local draft service"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Monday at 9 AM IST": {
+      "main": [
+        [
+          {
+            "node": "Generate and render review batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate this week now": {
+      "main": [
+        [
+          {
+            "node": "Generate and render review batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

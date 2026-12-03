@@ -1,0 +1,8 @@
+PostgreSQL 16.14 (Debian 16.14-1.pgdg13+1) | isolated disposable Docker container | amount=2500 USD minor units
+PASS same_event: observed competing backend blocked; applied + duplicate_event; inbox=1 ledger=1 balance_minor=2500 outbox=1
+PASS distinct_events: observed competing backend blocked; applied + duplicate_effect; inbox=2 ledger=1 balance_minor=2500 outbox=1
+PASS killed backend before COMMIT: inbox=0 ledger=0 balance_minor=0 outbox=0
+PASS successful redelivery after rollback: inbox=1 ledger=1 balance_minor=2500 outbox=1
+PASS COMMIT succeeded, HTTP connection closed before status: inbox=1 ledger=1 balance_minor=2500 outbox=1
+PASS redelivery returned HTTP 204: inbox=1 ledger=1 balance_minor=2500 outbox=1
+CLEANUP disposable container removed

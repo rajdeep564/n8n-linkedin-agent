@@ -1,0 +1,12 @@
+{
+  "name": "Rajdeep Sinh Chavda",
+  "years": 2,
+  "roles": ["full-stack developer", "backend developer", "GenAI developer"],
+  "audience": ["developers", "hiring managers", "recruiters"],
+  "skills": ["Node.js", "NestJS", "React", "TypeScript", "REST APIs", "Redis", "PostgreSQL", "n8n", "GenAI"],
+  "public_topics": ["AI provider adapters", "billing webhooks", "multilingual retrieval with citations", "inventory imports", "audit trails", "two-way sync", "React dashboards and server-sent events", "cache fallback"],
+  "input_sources": ["user-provided résumé", "https://rajdeep.is-a.dev/", "user-confirmed tenure and empty prior posting history"],
+  "linkedin_export": null,
+  "voice": "Explain a small engineering decision with a concrete example. Use plain English and at most one joke.",
+  "privacy": "Use anonymous illustrative examples. Omit employer/client names, internal systems, results, private life and personal contact information."
+}

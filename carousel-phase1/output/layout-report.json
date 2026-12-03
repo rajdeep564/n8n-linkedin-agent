@@ -86,7 +86,7 @@
       ],
       "textBlocks": 11,
       "textFragments": 11,
-      "proseWords": 26,
+      "proseWords": 27,
       "codeLines": 0,
       "minimumFontPx": 30,
       "loadedUsedWebFonts": [
@@ -103,8 +103,8 @@
         1080,
         1350
       ],
-      "textBlocks": 17,
-      "textFragments": 17,
+      "textBlocks": 18,
+      "textFragments": 18,
       "proseWords": 9,
       "codeLines": 0,
       "minimumFontPx": 30,
@@ -113,7 +113,7 @@
         "Space",
         "Inter"
       ],
-      "routes": 7,
+      "routes": 8,
       "errors": [],
       "pass": true
     },
@@ -122,10 +122,10 @@
         1080,
         1350
       ],
-      "textBlocks": 14,
-      "textFragments": 14,
+      "textBlocks": 18,
+      "textFragments": 18,
       "proseWords": 20,
-      "codeLines": 6,
+      "codeLines": 10,
       "minimumFontPx": 30,
       "loadedUsedWebFonts": [
         "Jet",
@@ -181,7 +181,7 @@
       ],
       "textBlocks": 13,
       "textFragments": 13,
-      "proseWords": 17,
+      "proseWords": 14,
       "codeLines": 0,
       "minimumFontPx": 30,
       "loadedUsedWebFonts": [
@@ -219,7 +219,7 @@
       },
       {
         "page": 3,
-        "searchableCharacters": 280,
+        "searchableCharacters": 275,
         "pngPixels": [
           1080,
           1350
@@ -227,7 +227,7 @@
       },
       {
         "page": 4,
-        "searchableCharacters": 213,
+        "searchableCharacters": 234,
         "pngPixels": [
           1080,
           1350
@@ -235,7 +235,7 @@
       },
       {
         "page": 5,
-        "searchableCharacters": 309,
+        "searchableCharacters": 423,
         "pngPixels": [
           1080,
           1350
@@ -251,7 +251,7 @@
       },
       {
         "page": 7,
-        "searchableCharacters": 276,
+        "searchableCharacters": 277,
         "pngPixels": [
           1080,
           1350
@@ -259,7 +259,7 @@
       },
       {
         "page": 8,
-        "searchableCharacters": 275,
+        "searchableCharacters": 240,
         "pngPixels": [
           1080,
           1350

@@ -1,0 +1,437 @@
+{
+ "id": "payment-journal-webhook-replay",
+ "title": "Webhook retries: charging a customer only once",
+ "series": "Payment Journal",
+ "topic": "Webhook idempotency with Stripe and Postgres",
+ "spine": {
+  "incident": "Stripe charged the card. Checkout never saw the response.",
+  "hook_terms": [
+   "stripe",
+   "checkout",
+   "response"
+  ],
+  "cta_question": "If the reply disappears after commit, which constraint protects your balance?",
+  "my_take_prompt": "Which row would you inspect first, and why?"
+ },
+ "evidence": {
+  "S1": {
+   "claim": "One PaymentIntent can produce at most one successful charge. A success event reports a payment that has already succeeded.",
+   "url": "https://docs.stripe.com/api/payment_intents",
+   "retrieved": "2026-12-03"
+  },
+  "S2": {
+   "claim": "Stripe recommends a PaymentIntent for each order or customer session. An interrupted checkout can resume against its original intent.",
+   "url": "https://docs.stripe.com/payments/payment-intents#best-practices",
+   "retrieved": "2026-12-03"
+  },
+  "S3": {
+   "claim": "When a create request has an uncertain outcome, retry the same request with its original key and parameters within 24 hours.",
+   "url": "https://docs.stripe.com/error-low-level#network-errors",
+   "retrieved": "2026-12-03"
+  },
+  "S4": {
+   "claim": "Stripe may prune a v1 key once it is at least 24 hours old. Reuse after pruning can start a new request. Reconcile an unresolved outcome before initiating another operation.",
+   "url": "https://docs.stripe.com/error-low-level#network-errors",
+   "retrieved": "2026-12-03"
+  },
+  "S5": {
+   "claim": "A webhook receiver may see the same event again. Distinct Event objects can also describe the same occurrence. Stripe points to the affected object ID and event type when identifying that case.",
+   "url": "https://docs.stripe.com/webhooks#handle-duplicate-events",
+   "retrieved": "2026-12-03"
+  },
+  "S6": {
+   "claim": "Failed live deliveries are retried for up to three days with backoff. A timeout can leave a committed receiver eligible for redelivery.",
+   "url": "https://docs.stripe.com/events/manage-webhook-endpoints",
+   "retrieved": "2026-12-03"
+  },
+  "S7": {
+   "claim": "Signature verification must use the original request body.",
+   "url": "https://docs.stripe.com/events/manage-webhook-endpoints#check-the-request-body",
+   "retrieved": "2026-12-03"
+  },
+  "S8": {
+   "claim": "Respond promptly with a success status. Keep lengthy downstream processing outside the request.",
+   "url": "https://docs.stripe.com/events/manage-webhook-endpoints#quickly-return-a-2xx-response",
+   "retrieved": "2026-12-03"
+  },
+  "S9": {
+   "claim": "In eligible multicapture flows, one PaymentIntent can have multiple captures.",
+   "url": "https://docs.stripe.com/payments/multicapture",
+   "retrieved": "2026-12-03"
+  },
+  "S10": {
+   "claim": "Several partial refunds can apply to one original charge.",
+   "url": "https://docs.stripe.com/api/refunds/create",
+   "retrieved": "2026-12-03"
+  },
+  "P1": {
+   "claim": "Ledger insertion, balance adjustment and outbox insertion can share one atomic transaction.",
+   "url": "https://www.postgresql.org/docs/16/tutorial-transactions.html",
+   "retrieved": "2026-12-03"
+  },
+  "P2": {
+   "claim": "A uniqueness conflict can skip insertion. A skipped row produces no result from `INSERT … RETURNING`. That result can gate the balance adjustment and outbox write.",
+   "url": "https://www.postgresql.org/docs/16/sql-insert.html",
+   "retrieved": "2026-12-03"
+  },
+  "P3": {
+   "claim": "Terminating the database session while its explicit transaction is still open rolls the transaction back.",
+   "url": "https://www.postgresql.org/docs/16/protocol-flow.html#PROTOCOL-FLOW-TERMINATION",
+   "retrieved": "2026-12-03"
+  }
+ },
+ "claims": [
+  {
+   "id": "T1",
+   "fact": "distinct_events: inbox=2 ledger=1 balance_minor=2500 outbox=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-03T16:40:00"
+  },
+  {
+   "id": "T2",
+   "fact": "redelivery returned HTTP 204: inbox=1 ledger=1 balance_minor=2500 outbox=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-03T16:40:00"
+  }
+ ],
+ "spec_updated": "2026-12-03T16:30:00",
+ "slides": [
+  {
+   "layout": "cover",
+   "heading": [
+    "The missing",
+    "receipt."
+   ],
+   "lead": [
+    "Payment succeeded at Stripe.",
+    "Checkout lost the response."
+   ],
+   "tags": [
+    [
+     "PURCHASE",
+     "order_42",
+     "local"
+    ],
+    [
+     "PAYMENT INTENT",
+     "pi_42",
+     "provider"
+    ]
+   ],
+   "flow": {
+    "from": "Stripe",
+    "to": "Checkout",
+    "label": "Reply lost",
+    "status": "fail"
+   },
+   "footer": "Keep the receipt.",
+   "evidence": [
+    "S1",
+    "S2",
+    "S3"
+   ]
+  },
+  {
+   "layout": "links",
+   "heading": [
+    "Follow the IDs."
+   ],
+   "lead": [
+    "A purchase, a payment and an event",
+    "each have a different identity."
+   ],
+   "links": [
+    [
+     "CHECKOUT",
+     [
+      "order_42",
+      "local"
+     ],
+     "maps to",
+     [
+      "pi_42",
+      "provider"
+     ],
+     "success"
+    ],
+    [
+     "WEBHOOK",
+     [
+      "evt_17",
+      "event"
+     ],
+     "reports on",
+     [
+      "pi_42",
+      "provider"
+     ],
+     "ok"
+    ]
+   ],
+   "takeaway": [
+    "One PaymentIntent can produce at most",
+    "one successful charge."
+   ],
+   "evidence": [
+    "S1",
+    "S2",
+    "S5"
+   ]
+  },
+  {
+   "layout": "decision",
+   "heading": [
+    "After a timeout"
+   ],
+   "lead": [
+    "Stripe API v1 · lost create response"
+   ],
+   "branches": [
+    [
+     "Intent ID known",
+     "Retrieve the original intent.",
+     false
+    ],
+    [
+     "No ID · under 24h",
+     "Retry with the same key and parameters.",
+     true
+    ],
+    [
+     "No ID · 24h elapsed",
+     "Stop. Reconcile the original outcome.",
+     false
+    ]
+   ],
+   "takeaway": [
+    "A new key can mean a second charge."
+   ],
+   "takeaway_status": "warn",
+   "evidence": [
+    "S2",
+    "S3",
+    "S4"
+   ]
+  },
+  {
+   "layout": "sequence",
+   "heading": [
+    "Already on",
+    "the books."
+   ],
+   "lead": [
+    "Redelivery finds the original credit."
+   ],
+   "lanes": [
+    "Stripe",
+    "Handler",
+    "Postgres"
+   ],
+   "messages": [
+    {
+     "from": 0,
+     "to": 1,
+     "label": "evt_17",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "record_success()",
+     "status": "ok"
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "COMMIT OK",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "2xx lost",
+     "status": "fail"
+    },
+    {
+     "from": 0,
+     "to": 1,
+     "label": "evt_17 again",
+     "status": "retry"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "Try inbox insert",
+     "status": "ok"
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "duplicate_event",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "204 · no new credit",
+     "status": "success"
+    }
+   ],
+   "footer": [
+    "LEDGER ENTRIES",
+    "1"
+   ],
+   "evidence": [
+    "S5",
+    "S6",
+    "S8",
+    "P1",
+    "T2"
+   ]
+  },
+  {
+   "layout": "code",
+   "heading": [
+    "Only the winner",
+    "posts a credit."
+   ],
+   "lead": [
+    "Ledger insert · PostgreSQL"
+   ],
+   "code": [
+    "INSERT INTO ledger",
+    "  (order_id, effect_kind, amount_minor)",
+    "VALUES (payment.order_id,",
+    "  'record_full_payment',",
+    "  payment.expected_minor)",
+    "ON CONFLICT (order_id, effect_kind)",
+    "DO NOTHING",
+    "RETURNING id INTO entry_id;",
+    "IF NOT FOUND THEN",
+    "  RETURN 'duplicate_effect';"
+   ],
+   "key_line": "ON CONFLICT (order_id, effect_kind)",
+   "source": "webhook.sql",
+   "takeaway": [
+    "No row returned means no credit.",
+    "Only the winner moves the balance and outbox."
+   ],
+   "evidence": [
+    "P1",
+    "P2"
+   ]
+  },
+  {
+   "layout": "fanin",
+   "heading": [
+    "Two events.",
+    "One credit."
+   ],
+   "lead": [
+    "Distinct event IDs can describe the same payment."
+   ],
+   "inputs": [
+    "evt_17",
+    "evt_18"
+   ],
+   "result": "One full-payment effect",
+   "tag": "order_42",
+   "stats": [
+    [
+     "INBOX ROWS",
+     "2",
+     false
+    ],
+    [
+     "LEDGER ROWS",
+     "1",
+     true
+    ],
+    [
+     "BALANCE CHANGE",
+     "+$25.00",
+     false
+    ],
+    [
+     "OUTBOX ROWS",
+     "1",
+     false
+    ]
+   ],
+   "evidence": [
+    "S5",
+    "P2",
+    "T1"
+   ]
+  },
+  {
+   "layout": "rows",
+   "heading": [
+    "What counts",
+    "as one credit?"
+   ],
+   "lead": [
+    "This key assumes one full settlement per order."
+   ],
+   "rows": [
+    [
+     "Partial captures",
+     "Separate each capture movement."
+    ],
+    [
+     "Partial refunds",
+     "Identify each reversal by refund ID."
+    ],
+    [
+     "Repeat purchases",
+     "Assign a new order ID."
+    ]
+   ],
+   "takeaway": [
+    "Scope: one Stripe account and mode."
+   ],
+   "evidence": [
+    "S2",
+    "S9",
+    "S10"
+   ]
+  },
+  {
+   "layout": "checklist",
+   "heading": [
+    "Prove the replay."
+   ],
+   "lead": [
+    "PostgreSQL fixture · $25 payment"
+   ],
+   "results": [
+    [
+     "Crash before commit",
+     "0 credits",
+     false
+    ],
+    [
+     "Redeliver after rollback",
+     "1 credit",
+     false
+    ],
+    [
+     "Drop reply after commit, replay",
+     "1 credit",
+     true
+    ]
+   ],
+   "closing": [
+    "Test the failure,",
+    "not just the happy path."
+   ],
+   "footer": "Filed just once.",
+   "evidence": [
+    "P1",
+    "P3",
+    "T2"
+   ]
+  }
+ ],
+ "caption": "Stripe charged the card. Checkout never saw the response.\n\nNow two things can double-count that payment: a retry with a fresh idempotency key, or a webhook that arrives twice.\n\nI replayed the webhook side against Postgres:\n→ The handler commits the $25 credit, then the connection drops before the 204. The same event comes back. The handler finds its event ID, returns 204, and the balance stays put.\n→ Two different event IDs describe one payment. Both land in the inbox. UNIQUE (order_id, effect_kind) lets exactly one credit through.\n\nThe ledger row, balance update and outbox row commit in one transaction, or not at all.\n\n[MY TAKE] The row I'd inspect first, and why: ______\n\nIf the reply disappears after commit, which constraint protects your balance?\n\n#Webhooks #PostgreSQL #Idempotency"
+}

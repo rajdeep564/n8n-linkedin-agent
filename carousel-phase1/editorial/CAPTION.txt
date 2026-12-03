@@ -1,9 +1,15 @@
-The database credited $25. Then the HTTP connection dropped before the webhook sender received a response.
+Stripe charged the card. Checkout never saw the response.
 
-Two questions matter here. Did checkout reuse the original Stripe PaymentIntent? And can the ledger recognize a payment it has already credited?
+Now two things can double-count that payment: a retry with a fresh idempotency key, or a webhook that arrives twice.
 
-In the Postgres replay test, two different event IDs reached the inbox for one payment. Both were recorded. Only the first ledger insert increased the balance and wrote an outbox row. All three writes committed together.
+I replayed the webhook side against Postgres:
+→ The handler commits the $25 credit, then the connection drops before the 204. The same event comes back. The handler finds its event ID, returns 204, and the balance stays put.
+→ Two different event IDs describe one payment. Both land in the inbox. UNIQUE (order_id, effect_kind) lets exactly one credit through.
 
-If both event IDs are new to your handler, which constraint stops the second credit?
+The ledger row, balance update and outbox row commit in one transaction, or not at all.
+
+[MY TAKE] The row I'd inspect first, and why: ______
+
+If the reply disappears after commit, which constraint protects your balance?
 
 #Webhooks #PostgreSQL #Idempotency

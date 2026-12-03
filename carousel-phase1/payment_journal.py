@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import re
 
-from preview import BROWN, GREEN, INTER, LEAF, LIGHT, MONO, NAVY, PAPER, SAND, SPACE
+from preview import BROWN, GREEN, INTER, LEAF, LIGHT, MONO, NAVY, PAPER, SAND, SPACE, TERRA
 from preview import receipt, receipt_paper
 
 ROOT = Path(__file__).resolve().parent
@@ -53,23 +53,31 @@ def recover(canvas,page):
         canvas.text(145,top+54,condition,32,GREEN if i==1 else BROWN,MONO,580)
         canvas.text(145,top+119,action,35,NAVY,INTER,510,prose=True)
     perforate(canvas,1072)
-    text_lines(canvas,110,1180,page["takeaway"],size=37)
+    canvas.path("M128 1146L150 1184H106Z",TERRA,3,fill=PAPER)
+    canvas.path("M128 1160V1171",TERRA,4)
+    canvas.circle(128,1178,2.2,TERRA)
+    text_lines(canvas,170,1180,page["takeaway"],size=37,ink=TERRA)
 
 
 def code(canvas,page):
     heading(canvas,page)
-    label(canvas,111,498,page["lead"][0])
-    canvas.rect(111,549,855,386,NAVY,r=8)
+    label(canvas,111,468,page["lead"][0])
+    lines=page["code"]
+    key=[i for i,line in enumerate(lines) if page["keyLine"] in line]
+    if len(key)!=1:
+        raise ValueError("keyLine must match exactly one printed code line")
+    canvas.rect(111,500,855,40+46*len(lines),NAVY,r=8)
     canvas.parts.append('<g data-code="">')
-    for i,line in enumerate(page["code"]):
+    for i,line in enumerate(lines):
         canvas.parts.append('<g data-code-line="">')
-        if i==2:
-            canvas.rect(112,559+50*i,7,46,LIGHT)
-        canvas.text(143,602+50*i,line,32,LIGHT if i==2 else PAPER,MONO,480)
+        if i==key[0]:
+            canvas.rect(112,513+46*i,7,40,LIGHT)
+        indent=len(line)-len(line.lstrip(" "))
+        canvas.text(143+18*indent,543+46*i,line.lstrip(" "),30,LIGHT if i==key[0] else PAPER,MONO,480)
         canvas.parts.append('</g>')
     canvas.parts.append('</g>')
-    label(canvas,111,1021,"ONE COMMIT")
-    text_lines(canvas,111,1113,page["takeaway"],size=36)
+    label(canvas,111,1058,"ONE COMMIT")
+    text_lines(canvas,111,1128,page["takeaway"],size=35,gap=50)
 
 
 def two_events(canvas,page):
@@ -118,7 +126,9 @@ def checklist(canvas,page):
         canvas.text(166,y,step,33,NAVY,INTER,510)
         canvas.text(967,y,result,31,GREEN if i==2 else BROWN,MONO,570,"end")
         canvas.path(f"M111 {y+39}H968",BROWN,1.5)
-    text_lines(canvas,111,926,page["question"],size=40,gap=59)
+    if any("?" in line for line in page["closing"]):
+        raise ValueError("Slides end with a statement; the question lives in the caption")
+    text_lines(canvas,111,926,page["closing"],size=40,gap=59)
     perforate(canvas,1068)
     canvas.mark(110,1110,1.25)
     canvas.text(295,1183,page["mascot"],34,BROWN,MONO,470,prose=True)
@@ -141,6 +151,8 @@ def main():
         if not p["evidence"] or not set(p["evidence"])<=claim_ids:
             raise ValueError(f"Missing evidence for folio {p['slide']}")
         if "code" in p:
+            if not re.match(r"\s*(INSERT|SELECT|UPDATE|DELETE|CREATE|WITH)\b",p["code"][0]):
+                raise ValueError("Printed SQL must start at a full statement")
             if len(p["code"])>10 or " ".join(" ".join(p["code"]).split()) not in sql:
                 raise ValueError("Printed SQL must be an excerpt from the tested fixture")
         if p["template"] in ("selected_cover","selected_sequence"):

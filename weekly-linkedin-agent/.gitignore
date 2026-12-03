@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# Generated each Monday; review them on the dashboard
+drafts/
+decks/used/

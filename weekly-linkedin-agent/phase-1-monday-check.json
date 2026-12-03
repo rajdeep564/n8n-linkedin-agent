@@ -1,0 +1,65 @@
+{
+  "name": "Weekly LinkedIn Content Agent - Monday setup check",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "da5a0952-12dc-41bb-8319-0b2195f02a9b",
+      "name": "Monday at 09.00 IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "297cad37-3955-4727-9df4-75257ed64254",
+      "name": "Show setup result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [280, 0],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e28c41e-8e7a-4c81-9079-870be637348f",
+              "name": "status",
+              "value": "ready",
+              "type": "string"
+            },
+            {
+              "id": "ed6e5414-d28b-42a9-986e-fbe3c4385acb",
+              "name": "ranAtIST",
+              "value": "={{ $now.setZone('Asia/Kolkata').toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Monday at 09.00 IST": {
+      "main": [
+        [{ "node": "Show setup result", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}

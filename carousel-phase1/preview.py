@@ -8,6 +8,7 @@ SPEC = json.loads((HERE/"preview-spec.json").read_text(encoding="utf-8"))
 OUT = HERE/"previews"
 PAPER, SAND, NAVY = "#F0F4E4", "#E4D8B8", "#1E2542"
 GREEN, LEAF, LIGHT, BROWN = "#3F6B25", "#70A048", "#9CC470", "#5C4638"
+TERRA = "#B4513A"  # failure only: lost replies, warnings
 SPACE, INTER, MONO = "Space", "Inter", "Jet"
 
 
@@ -37,7 +38,7 @@ class Canvas:
     def arrow(self,x1,x2,y,ink,state="message"):
         sign=1 if x2>x1 else -1
         end=x2-sign*15
-        self.path(f"M{x1} {y}H{end}",ink,6 if state=="highlight" else 3,dash="11 10" if state=="lost" else "",route=True)
+        self.path(f"M{x1} {y}H{end}",ink,6 if state in ("highlight","retry","success") else 3,dash="11 10" if state=="lost" else "",route=True)
         if state=="lost":
             self.path(f"M{end-9} {y-9}l18 18m0 -18l-18 18",ink,5)
         else:
@@ -73,16 +74,16 @@ def seq(c, xs, header_y, first_y, gap, variant):
         x1,x2=xs[m["from"]],xs[m["to"]]
         mid=(x1+x2)/2
         state=m["state"]
-        stroke=accent if state=="highlight" else ink
+        stroke={"highlight":accent,"success":accent,"lost":TERRA}.get(state,ink)
         if dark:
             c.text(81,y+8,f"{i+1:02}",30,LIGHT if state=="highlight" else SAND,MONO)
         if m["label"].startswith("evt_17"):
             text_color=SPEC["identifiers"]["evt_17"]["ink"]
-            w=260 if state=="highlight" else 154
+            w=260 if state in ("highlight","retry") else 154
             c.rect(mid-w/2,y-60,w,45,SAND,r=5)
         else:
             text_color=stroke
-        c.text(mid,y-26,m["label"],30,text_color,MONO if dark or m["label"].startswith("evt") else INTER,650 if state=="highlight" else 460,"middle")
+        c.text(mid,y-26,m["label"],30,text_color,MONO if dark or m["label"].startswith("evt") or "_" in m["label"] else INTER,650 if state in ("highlight","retry","success") else 460,"middle")
         c.arrow(x1,x2,y,stroke,state)
 
 
@@ -188,8 +189,8 @@ def receipt(slide):
         c.path("M108 851H965",BROWN,1.5)
         c.text(111,954,"Stripe",44,NAVY,SPACE,620)
         c.text(971,954,"Checkout",44,NAVY,SPACE,620,"end")
-        c.text(512,914,"Reply lost",30,GREEN,MONO,550,"middle")
-        c.arrow(279,731,953,GREEN,"lost")
+        c.text(512,914,"Reply lost",30,TERRA,MONO,550,"middle")
+        c.arrow(279,731,953,TERRA,"lost")
         c.path("M92 1068H987",BROWN,2,dash="7 11")
         c.mark(110,1110,1.25)
         c.text(295,1183,"Keep the receipt.",34,BROWN,MONO,470,prose=True)
@@ -197,7 +198,7 @@ def receipt(slide):
         c.text(104,300,"Already on",99,NAVY,SPACE,675,prose=True,spacing=-5)
         c.text(104,434,"the books.",99,NAVY,SPACE,675,prose=True,spacing=-5)
         c.text(110,511,"Redelivery finds the original credit.",34,BROWN,INTER,460,prose=True)
-        seq(c,[205,540,882],584,680,73,"c")
+        seq(c,[205,540,882],574,652,66,"c")
         c.path("M111 1161H965",BROWN,2,dash="7 11")
         c.text(110,1230,"LEDGER ENTRIES",30,BROWN,MONO,550)
         c.text(965,1230,"1",48,NAVY,SPACE,650,"end")
