@@ -33,7 +33,7 @@ The repo also contains **Payment Journal**, the reference carousel the pipeline 
 Everything runs locally. n8n runs in Docker. The helper, Ollama and Edge run on the Windows host. The only network calls go to the GitHub Releases API, to discover topics.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Docker["Docker"]
         N8N["n8n<br/>Schedule Trigger<br/>+ HTTP Request"]
     end
@@ -293,7 +293,7 @@ Examples of how rules are implemented:
 Character budgets catch most problems early, but real fonts decide what fits. So every slide is measured in the browser that renders it.
 
 ```mermaid
-flowchart LR
+flowchart TD
     S["DeckSpec"] --> D["draw.py<br/>SVG per slide<br/>fonts embedded via @font-face"]
     D --> H["pages/NN.html"]
     H --> P["Playwright launches Edge<br/>offline, 1080×1350, DPR 1"]
@@ -339,8 +339,6 @@ There are also variety rules within a deck: at most 2 slides per layout, and at 
 stateDiagram-v2
     [*] --> draft: critic + layout pass
     [*] --> needs_review: findings remain
-    needs_review --> needs_review: edit (stays blocked)
-    draft --> draft: save edit
     draft --> approved: approve
     approved --> posted: mark as posted
     draft --> rejected: reject
@@ -348,6 +346,8 @@ stateDiagram-v2
     approved --> rejected: reject
     posted --> [*]
 ```
+
+Saving an edit keeps the current state: a `draft` stays `draft`, and `needs_review` stays blocked.
 
 **Approval gates (in `server.py`)**
 
