@@ -1,0 +1,32 @@
+I built a LinkedIn agent that rejects most of what it writes.
+
+Every Monday at 9, n8n kicks off a pipeline that runs entirely on my laptop:
+→ pick a topic (a deck I queued, or a fresh release from repos I follow)
+→ a local LLM drafts a carousel
+→ a critic checks it against 19 rules
+→ Edge renders every slide and measures it: no tiny text, no overlaps
+→ it lands in my review queue, and I post it myself
+
+The critic is the interesting part. Every rule exists because a draft actually broke it:
+→ a lost reply drawn in green, the colour for success
+→ a sequence diagram that stopped before the outcome
+→ code that started mid-statement
+→ a caption that told a different story than the cover
+
+This week qwen2.5 7B got 3 attempts. It failed all 3: a heading too long, invented code, a question on the last slide, and the same layout as last week.
+
+That's the point. Nothing reaches my queue unchecked.
+
+[MY TAKE: one line in your own words, e.g. why you wanted a gate instead of auto-posting, or what surprised you building it]
+
+The first carousel that passed goes up this week: what happens when a payment succeeds, but the reply never arrives.
+
+What's one check you'd add before an AI is allowed to publish for you?
+
+#n8n #GenAI #Automation #Ollama
+
+---
+Photos, in this order:
+1. n8n-workflow.png
+2. image-2-rejected.png
+3. image-3-coming-this-week.png

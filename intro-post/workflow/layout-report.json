@@ -1,0 +1,24 @@
+{
+  "slides": {
+    "01": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 25,
+      "textFragments": 25,
+      "proseWords": 19,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 9,
+      "errors": [],
+      "pass": true
+    }
+  },
+  "pass": true
+}

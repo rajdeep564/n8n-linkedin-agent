@@ -1,0 +1,43 @@
+{
+  "slides": {
+    "01": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 15,
+      "textFragments": 15,
+      "proseWords": 12,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 5,
+      "errors": [],
+      "pass": true
+    },
+    "02": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 16,
+      "textFragments": 16,
+      "proseWords": 18,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 0,
+      "errors": [],
+      "pass": true
+    }
+  },
+  "pass": true
+}
