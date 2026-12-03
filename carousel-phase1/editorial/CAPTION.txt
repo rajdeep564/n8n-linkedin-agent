@@ -1,0 +1,9 @@
+The database credited $25. Then the HTTP connection dropped before the webhook sender received a response.
+
+Two questions matter here. Did checkout reuse the original Stripe PaymentIntent? And can the ledger recognize a payment it has already credited?
+
+In the Postgres replay test, two different event IDs reached the inbox for one payment. Both were recorded. Only the first ledger insert increased the balance and wrote an outbox row. All three writes committed together.
+
+If both event IDs are new to your handler, which constraint stops the second credit?
+
+#Webhooks #PostgreSQL #Idempotency

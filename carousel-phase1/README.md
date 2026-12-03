@@ -1,4 +1,10 @@
-# Stripe webhook carousel · direction proofs
+# Stripe webhook carousel · Payment Journal
+
+The selected C design is one LinkedIn document post. [Open the eight-page PDF](output/payment-journal.pdf), [read the caption](editorial/CAPTION.txt), or [view all eight pages together](output/contact-sheet.png). The full-size PNGs next to the PDF were rasterized from the actual export. The [slide-by-slide evidence map](editorial/sources.md) ties the copy to official documentation and the database fixture.
+
+The [handwritten final storyboard](payment-journal.json) drives the folios. Run `payment_journal.py` with Python 3, then `qa\export-final.cmd` on Windows to validate the layout and export. The SQL fragment on folio 5 is checked against the executable fixture when the pages are generated.
+
+## Original direction proofs
 
 Choose a visual direction using the cover and mechanism slide together. Open a single-slide PNG at native size to assess phone readability.
 

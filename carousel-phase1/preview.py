@@ -54,10 +54,10 @@ class Canvas:
         self.path("M99 72l-2 9",PAPER,2)
         self.parts.append('</g>')
 
-    def file(self, name):
+    def file(self, name, folder=OUT):
         fonts="".join("@font-face{font-family:"+alias+";src:url('../fonts/"+filename+".ttf');font-weight:100 900;}" for alias,filename in [(SPACE,"SpaceGrotesk"),(INTER,"Inter"),(MONO,"JetBrainsMono")])
         html='<!doctype html><html lang="en"><meta charset="utf-8"><title>'+escape(SPEC["title"])+'</title><style>'+fonts+'*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px}svg{display:block}</style><svg data-slide="" xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">'+''.join(self.parts)+'</svg></html>'
-        (OUT/(name+".html")).write_text(html,encoding="utf-8")
+        (folder/(name+".html")).write_text(html,encoding="utf-8")
 
 
 def seq(c, xs, header_y, first_y, gap, variant):
@@ -159,7 +159,7 @@ def terminal(slide):
     return c
 
 
-def receipt(slide):
+def receipt_paper(slide):
     c=Canvas(SAND)
     x,y,w,h=64,69,952,1214
     c.rect(x,y,w,h,PAPER,NAVY,3)
@@ -170,6 +170,11 @@ def receipt(slide):
     c.text(110,146,"PAYMENT JOURNAL",32,BROWN,MONO,540)
     c.text(962,146,f"FOLIO 0{slide}",30,BROWN,MONO,530,"end")
     c.path("M109 180H965M109 188H965",BROWN,2)
+    return c
+
+
+def receipt(slide):
+    c=receipt_paper(slide)
     if slide==1:
         c.text(108,298,"The missing",102,NAVY,SPACE,670,prose=True,spacing=-5)
         c.text(108,436,"receipt.",102,NAVY,SPACE,670,prose=True,spacing=-5)

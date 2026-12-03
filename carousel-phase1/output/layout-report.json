@@ -1,0 +1,270 @@
+{
+  "brokenControl": {
+    "expectedFailure": true,
+    "detected": [
+      "min-font",
+      "ancestor-clip",
+      "outside-slide",
+      "text-overlap"
+    ],
+    "errors": [
+      {
+        "rule": "min-font",
+        "element": "Too small",
+        "detail": "18.00px (minimum 30px)"
+      },
+      {
+        "rule": "ancestor-clip",
+        "element": "Text clipped by its container",
+        "detail": "Clipped by DIV"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "outside-slide",
+        "element": "Outside the slide",
+        "detail": "Text extends beyond slide boundary"
+      },
+      {
+        "rule": "text-overlap",
+        "element": "Original label × Overlapping label",
+        "detail": "267.2 × 42.0px"
+      }
+    ]
+  },
+  "slides": {
+    "01": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 14,
+      "textFragments": 14,
+      "proseWords": 14,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 1,
+      "errors": [],
+      "pass": true
+    },
+    "02": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 15,
+      "textFragments": 15,
+      "proseWords": 24,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 2,
+      "errors": [],
+      "pass": true
+    },
+    "03": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 11,
+      "textFragments": 11,
+      "proseWords": 26,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 0,
+      "errors": [],
+      "pass": true
+    },
+    "04": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 17,
+      "textFragments": 17,
+      "proseWords": 9,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 7,
+      "errors": [],
+      "pass": true
+    },
+    "05": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 14,
+      "textFragments": 14,
+      "proseWords": 20,
+      "codeLines": 6,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 0,
+      "errors": [],
+      "pass": true
+    },
+    "06": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 17,
+      "textFragments": 17,
+      "proseWords": 12,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 3,
+      "errors": [],
+      "pass": true
+    },
+    "07": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 12,
+      "textFragments": 12,
+      "proseWords": 34,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 0,
+      "errors": [],
+      "pass": true
+    },
+    "08": {
+      "size": [
+        1080,
+        1350
+      ],
+      "textBlocks": 13,
+      "textFragments": 13,
+      "proseWords": 17,
+      "codeLines": 0,
+      "minimumFontPx": 30,
+      "loadedUsedWebFonts": [
+        "Jet",
+        "Space",
+        "Inter"
+      ],
+      "routes": 0,
+      "errors": [],
+      "pass": true
+    }
+  },
+  "pdf": {
+    "pageSizePt": [
+      810,
+      1012.5
+    ],
+    "rasterizer": "PDFium",
+    "pages": [
+      {
+        "page": 1,
+        "searchableCharacters": 186,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 2,
+        "searchableCharacters": 232,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 3,
+        "searchableCharacters": 280,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 4,
+        "searchableCharacters": 213,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 5,
+        "searchableCharacters": 309,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 6,
+        "searchableCharacters": 208,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 7,
+        "searchableCharacters": 276,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      },
+      {
+        "page": 8,
+        "searchableCharacters": 275,
+        "pngPixels": [
+          1080,
+          1350
+        ]
+      }
+    ]
+  }
+}

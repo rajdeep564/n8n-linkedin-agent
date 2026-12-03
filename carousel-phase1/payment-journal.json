@@ -1,0 +1,15 @@
+{
+  "title":"The missing receipt",
+  "provider":"Stripe API v1",
+  "format":"sequence diagram",
+  "pages":[
+    {"slide":1,"template":"selected_cover","evidence":["S1","S2","S3"],"scenario":"Illustrative lost checkout response"},
+    {"slide":2,"template":"identities","evidence":["S1","S2","S5"],"heading":["Follow the IDs."],"lead":["A purchase, a payment and an event","each have a different identity."],"links":[["order_42","maps to","pi_42"],["evt_17","reports on","pi_42"]],"takeaway":["One PaymentIntent can produce at most","one successful charge."]},
+    {"slide":3,"template":"recover","evidence":["S2","S3","S4"],"heading":["After a timeout"],"lead":["Stripe API v1 · lost create response"],"branches":[["Intent ID known","Retrieve the original intent."],["No ID · under 24h","Retry with the same key and parameters."],["No ID · 24h elapsed","Stop. Reconcile the original outcome."]],"takeaway":["A fresh key can start another operation."]},
+    {"slide":4,"template":"selected_sequence","evidence":["S5","S6","S8","P1","fixture"],"scenario":"Commit followed by a missing acknowledgement"},
+    {"slide":5,"template":"code","evidence":["P1","P2","fixture"],"heading":["Only the winner","posts a credit."],"lead":["Ledger insert · PostgreSQL"],"code":["ON CONFLICT (order_id, effect_kind)","DO NOTHING","RETURNING id INTO entry_id;","IF NOT FOUND THEN","  RETURN 'duplicate_effect';","END IF;"],"takeaway":["The winning insert also updates the balance","and enqueues work in the same transaction."]},
+    {"slide":6,"template":"two_events","evidence":["S5","P2","fixture"],"heading":["Two events.","One credit."],"lead":["Distinct event IDs can describe the same payment."],"eventIds":["evt_17","evt_18"],"order":"order_42","results":[["INBOX ROWS","2"],["LEDGER ROWS","1"],["BALANCE CHANGE","+$25.00"],["OUTBOX ROWS","1"]]},
+    {"slide":7,"template":"scope","evidence":["S2","S9","S10","fixture"],"heading":["What counts","as one credit?"],"lead":["Our key assumes one full settlement per order."],"rows":[["Partial captures","Separate each capture movement."],["Partial refunds","Identify each reversal by refund ID."],["Repeat purchases","Assign a new order ID."]],"takeaway":["Scope: one Stripe account and mode."]},
+    {"slide":8,"template":"checklist","evidence":["P1","P3","fixture"],"heading":["Prove the replay."],"lead":["PostgreSQL fixture · $25 payment"],"results":[["Crash before commit","0 credits"],["Redeliver after rollback","1 credit"],["Drop reply after commit, replay","1 credit"]],"question":["If the reply disappears after commit,","which constraint protects your balance?"],"mascot":"Filed just once."}
+  ]
+}

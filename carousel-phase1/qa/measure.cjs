@@ -25,10 +25,18 @@ module.exports = function measureSlide() {
   if (proseWords > 35) violations('prose-budget', 'canvas', proseWords + ' words (maximum 35)');
   const codeElements = [...slide.querySelectorAll('pre,[data-code]')].filter(e =>
     visible(e) && !e.parentElement.closest('pre,[data-code]'));
+  let codeLines = 0;
   for (const item of codeElements) {
-    const lines = item.innerText.trim().split(/\r?\n/).length;
-    if (lines > 10) violations('code-budget', 'code', lines + ' lines (maximum 10)');
+    if (item instanceof SVGElement) {
+      const lines = item.querySelectorAll('[data-code-line]').length;
+      if (!lines) violations('code-coverage', 'code', 'SVG code block needs explicit lines');
+      codeLines += lines;
+    } else {
+      const text = item.innerText.trim();
+      codeLines += text ? text.split(/\r?\n/).length : 0;
+    }
   }
+  if (codeLines > 10) violations('code-budget', 'code', codeLines + ' lines (maximum 10)');
   const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
   const observedSizes = [], missingAnnotations = [];
   const checkedFonts = new Set();
@@ -112,7 +120,7 @@ module.exports = function measureSlide() {
     }
     for (const name of hits) violations('route-text-overlap',name,'Crossed by '+(route.id||'an SVG route'));
   }
-  return { size, textBlocks:names ? textElements.length : 0, textFragments:rectangles.length, proseWords,
+  return { size, textBlocks:textElements.length, textFragments:rectangles.length, proseWords, codeLines,
     minimumFontPx: Math.min(...observedSizes), loadedUsedWebFonts:[...checkedFonts], routes:routes.length,
     errors, pass: errors.length===0 };
 }
