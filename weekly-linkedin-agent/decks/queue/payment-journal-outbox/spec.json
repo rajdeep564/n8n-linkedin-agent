@@ -1,0 +1,380 @@
+{
+ "id": "payment-journal-outbox-relay",
+ "title": "The outbox: sending a receipt exactly once",
+ "series": "Payment Journal",
+ "topic": "Transactional outbox relay with Postgres SKIP LOCKED",
+ "spine": {
+  "incident": "The payment committed. The receipt email never went out.",
+  "hook_terms": [
+   "payment",
+   "receipt",
+   "email"
+  ],
+  "cta_question": "If your relay crashes right after sending, what stops the second email?",
+  "my_take_prompt": "Where would you put the duplicate check, and why?"
+ },
+ "evidence": {
+  "P1": {
+   "claim": "Ledger insertion, balance adjustment and outbox insertion can share one atomic transaction.",
+   "url": "https://www.postgresql.org/docs/16/tutorial-transactions.html",
+   "retrieved": "2026-12-08"
+  },
+  "P3": {
+   "claim": "Terminating the database session while its explicit transaction is still open rolls the transaction back.",
+   "url": "https://www.postgresql.org/docs/16/protocol-flow.html#PROTOCOL-FLOW-TERMINATION",
+   "retrieved": "2026-12-08"
+  },
+  "P4": {
+   "claim": "With SKIP LOCKED, selected rows that cannot be locked immediately are skipped. This avoids lock contention with multiple consumers of a queue-like table.",
+   "url": "https://www.postgresql.org/docs/16/sql-select.html#SQL-FOR-UPDATE-SHARE",
+   "retrieved": "2026-12-08"
+  },
+  "P5": {
+   "claim": "pgrowlocks shows a table's row locking information, including which process holds each lock.",
+   "url": "https://www.postgresql.org/docs/16/pgrowlocks.html",
+   "retrieved": "2026-12-08"
+  },
+  "M1": {
+   "claim": "A message relay sends messages stored in the outbox. It might publish a message more than once, so a consumer must be idempotent, for example by tracking processed message IDs.",
+   "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "retrieved": "2026-12-08"
+  }
+ },
+ "claims": [
+  {
+   "id": "T1",
+   "fact": "send before COMMIT, handler killed: ledger=0 emails=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-08T13:52:20"
+  },
+  {
+   "id": "T2",
+   "fact": "COMMIT, then handler killed before emailing: ledger=1 emails=0 outbox_unsent=1; relay then sent it: emails=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-08T13:52:20"
+  },
+  {
+   "id": "T3",
+   "fact": "two relays, SKIP LOCKED: A locked rows [3, 4], B took rows [5, 6] without waiting; emails=4",
+   "source": "test-output.txt",
+   "run_at": "2026-12-08T13:52:20"
+  },
+  {
+   "id": "T4",
+   "fact": "relay killed after sending, before mark_sent; retry: deliveries=2 (emailed + duplicate_message) emails=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-08T13:52:20"
+  }
+ ],
+ "spec_updated": "2026-12-08T13:40:00",
+ "slides": [
+  {
+   "layout": "cover",
+   "heading": [
+    "The receipt",
+    "never sent."
+   ],
+   "lead": [
+    "The payment committed.",
+    "The email never left."
+   ],
+   "tags": [
+    [
+     "LEDGER",
+     "order_42",
+     "local"
+    ],
+    [
+     "OUTBOX ROW",
+     "waiting",
+     "provider"
+    ]
+   ],
+   "flow": {
+    "from": "Ledger",
+    "to": "Customer",
+    "label": "Email never sent",
+    "status": "fail"
+   },
+   "footer": "Write it down first.",
+   "evidence": [
+    "P1",
+    "T2"
+   ]
+  },
+  {
+   "layout": "rows",
+   "heading": [
+    "Which goes first?"
+   ],
+   "lead": [
+    "The handler can crash between any lines."
+   ],
+   "rows": [
+    [
+     "Email, then commit",
+     "Crash: a receipt for no payment."
+    ],
+    [
+     "Commit, then email",
+     "Crash: a payment with no receipt."
+    ],
+    [
+     "Outbox row in the commit",
+     "Crash: a relay sends it later."
+    ]
+   ],
+   "takeaway": [
+    "Only the outbox survives both crashes."
+   ],
+   "evidence": [
+    "P1",
+    "T1",
+    "T2"
+   ]
+  },
+  {
+   "layout": "code",
+   "heading": [
+    "Relays skip,",
+    "not wait."
+   ],
+   "lead": [
+    "Relay claim · PostgreSQL"
+   ],
+   "code": [
+    "SELECT * FROM outbox",
+    " WHERE sent_at IS NULL",
+    " ORDER BY ledger_id",
+    " LIMIT p_limit",
+    "   FOR UPDATE SKIP LOCKED;"
+   ],
+   "key_line": "FOR UPDATE SKIP LOCKED",
+   "source": "relay.sql",
+   "label": "PER BATCH",
+   "takeaway": [
+    "A row another relay holds is skipped.",
+    "sent_at is set in the same transaction."
+   ],
+   "evidence": [
+    "P4"
+   ]
+  },
+  {
+   "layout": "links",
+   "heading": [
+    "Two relays."
+   ],
+   "lead": [
+    "Both claim 2 rows at the same moment."
+   ],
+   "links": [
+    [
+     "RELAY A",
+     [
+      "relay_a",
+      "local"
+     ],
+     "locks",
+     [
+      "rows 3, 4",
+      "event"
+     ],
+     "success"
+    ],
+    [
+     "RELAY B",
+     [
+      "relay_b",
+      "local"
+     ],
+     "skips to",
+     [
+      "rows 5, 6",
+      "event"
+     ],
+     "success"
+    ]
+   ],
+   "takeaway": [
+    "No row claimed twice. No relay waited."
+   ],
+   "evidence": [
+    "P4",
+    "P5",
+    "T3"
+   ]
+  },
+  {
+   "layout": "sequence",
+   "heading": [
+    "Crash, then",
+    "retry."
+   ],
+   "lead": [
+    "The relay died after sending, before marking."
+   ],
+   "lanes": [
+    "Postgres",
+    "Relay",
+    "Receipts"
+   ],
+   "messages": [
+    {
+     "from": 1,
+     "to": 0,
+     "label": "claim row 7",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "key 7 · emailed",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "killed · rollback",
+     "status": "fail"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "claim row 7 again",
+     "status": "retry"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "key 7 again",
+     "status": "retry"
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "seen · no email",
+     "status": "success"
+    }
+   ],
+   "footer": [
+    "EMAILS SENT",
+    "1"
+   ],
+   "evidence": [
+    "P3",
+    "M1",
+    "T4"
+   ]
+  },
+  {
+   "layout": "decision",
+   "heading": [
+    "The other end"
+   ],
+   "lead": [
+    "Receipt service · every delivery"
+   ],
+   "branches": [
+    [
+     "Message ID is new",
+     "Record it, then send the email.",
+     true
+    ],
+    [
+     "Message ID seen before",
+     "Return 200. Send nothing.",
+     false
+    ]
+   ],
+   "takeaway": [
+    "Skip this, and a retry is a second email."
+   ],
+   "takeaway_status": "warn",
+   "evidence": [
+    "M1",
+    "T4"
+   ]
+  },
+  {
+   "layout": "fanin",
+   "heading": [
+    "Two deliveries.",
+    "One email."
+   ],
+   "lead": [
+    "Same message ID, before and after the crash."
+   ],
+   "inputs": [
+    "emailed",
+    "duplicate"
+   ],
+   "result": "One receipt email",
+   "tag": "o_crash",
+   "stats": [
+    [
+     "DELIVERIES",
+     "2",
+     false
+    ],
+    [
+     "EMAILS SENT",
+     "1",
+     true
+    ],
+    [
+     "OUTBOX UNSENT",
+     "0",
+     false
+    ],
+    [
+     "LEDGER ROWS",
+     "1",
+     false
+    ]
+   ],
+   "evidence": [
+    "M1",
+    "T4"
+   ]
+  },
+  {
+   "layout": "checklist",
+   "heading": [
+    "Kill the relay."
+   ],
+   "lead": [
+    "PostgreSQL 16 · real processes"
+   ],
+   "results": [
+    [
+     "Two relays, four rows",
+     "4 emails",
+     false
+    ],
+    [
+     "Killed after sending",
+     "1 email",
+     true
+    ],
+    [
+     "Killed before sending",
+     "1 email",
+     false
+    ]
+   ],
+   "closing": [
+    "Retries are fine.",
+    "Duplicates are not."
+   ],
+   "footer": "Sent just once.",
+   "evidence": [
+    "P3",
+    "P4",
+    "T3",
+    "T4"
+   ]
+  }
+ ],
+ "caption": "The payment committed. The receipt email never went out.\n\nOr worse: the email went out, and the payment rolled back.\n\nI tested both orders on real Postgres and killed the handler in between:\n→ email, then commit: ledger=0, emails=1\n→ commit, then email: ledger=1, emails=0\n\nThe fix from last week was already sitting there: an outbox row, written in the same transaction as the payment.\n\nA relay picks those rows up with FOR UPDATE SKIP LOCKED. Two relays never grab the same row, and neither one waits.\n\nThen I killed the relay right after it sent, before it marked the row. The row came back, it got sent again, and the receipt service saw the same message ID and skipped it. Two deliveries, one email.\n\n[MY TAKE] Where I'd put the duplicate check, and why: ______\n\nIf your relay crashes right after sending, what stops the second email?\n\n#PostgreSQL #OutboxPattern #DistributedSystems #Idempotency"
+}

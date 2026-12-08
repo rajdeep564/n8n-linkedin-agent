@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kill the relay. Still one email.</title>
+<meta name="description" content="Payment Journal part 2: a transactional outbox relay with SKIP LOCKED, crash-tested on real Postgres 16.">
+<link rel="canonical" href="https://rajdeep564.github.io/n8n-linkedin-agent/outbox/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="n8n-linkedin-agent">
+<meta property="og:url" content="https://rajdeep564.github.io/n8n-linkedin-agent/outbox/">
+<meta property="og:title" content="Kill the relay. Still one email.">
+<meta property="og:description" content="Payment Journal part 2: a transactional outbox relay with SKIP LOCKED, crash-tested on real Postgres 16.">
+<meta property="og:image" content="https://rajdeep564.github.io/n8n-linkedin-agent/og-outbox.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Kill the relay. Still one email.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kill the relay. Still one email.">
+<meta name="twitter:description" content="Payment Journal part 2: a transactional outbox relay with SKIP LOCKED, crash-tested on real Postgres 16.">
+<meta name="twitter:image" content="https://rajdeep564.github.io/n8n-linkedin-agent/og-outbox.png">
+<style>
+body{margin:0;background:#E4D8B8;font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E2542}
+main{max-width:760px;margin:40px auto;background:#F0F4E4;border:2px solid #1E2542;padding:40px}
+h1{font-size:40px;line-height:1.1;margin:0 0 18px} h1 span{color:#3F6B25}
+img{width:100%;border:1px solid #1E2542;margin:12px 0 20px}
+.btn{display:inline-block;margin:6px 10px 6px 0;padding:12px 18px;background:#1E2542;color:#F0F4E4;text-decoration:none;font-weight:600}
+.btn.alt{background:none;color:#1E2542;border:2px solid #1E2542}
+code{background:#E4D8B8;padding:1px 5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kill the relay. <span>Still one email.</span></h1>
+  <img src="https://rajdeep564.github.io/n8n-linkedin-agent/og-outbox.png" alt="Kill the relay. Still one email.">
+  <p>The payment committed, but the receipt email never went out. Emailing from the handler fails both ways: before the commit you can email about money that rolled back, after it a crash loses the email.</p>
+  <p>The outbox row is written in the payment's own transaction. A relay claims rows with <code>FOR UPDATE SKIP LOCKED</code>, sends each with its ledger ID as the message ID, and the receipt service skips IDs it has seen.</p>
+  <p>The test kills the handler and the relay at the worst moments on a disposable Postgres 16 container. A crash after sending gives two deliveries and one email.</p>
+  <p>
+    <a class="btn" href="https://github.com/rajdeep564/n8n-linkedin-agent/tree/main/carousel-phase2">SQL + replay test</a>
+    <a class="btn alt" href="https://rajdeep564.github.io/n8n-linkedin-agent/payment-journal/">Part 1: the webhook</a>
+  </p>
+</main>
+</body>
+</html>

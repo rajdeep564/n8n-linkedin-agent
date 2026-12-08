@@ -1,0 +1,9 @@
+PostgreSQL 16.14 (Debian 16.14-1.pgdg13+1) | isolated disposable Docker container | amount=2500 USD minor units
+DEMO send before COMMIT, handler killed: ledger=0 emails=1 (receipt for money never recorded)
+DEMO COMMIT, then handler killed before emailing: ledger=1 emails=0 outbox_unsent=1
+PASS relay sent the waiting outbox row: ledger=1 emails=1 outbox_unsent=0
+PASS two relays, SKIP LOCKED: A locked rows [3, 4], B took rows [5, 6] without waiting; emails=4 outbox_unsent=0
+PASS relay killed after sending, before mark_sent: emails=1 outbox_unsent=1 (rolled back)
+PASS retry after crash: deliveries=2 (emailed + duplicate_message) emails=1 outbox_unsent=0
+PASS relay killed before sending, retried: deliveries=1 emails=1 outbox_unsent=0
+CLEANUP disposable container removed
