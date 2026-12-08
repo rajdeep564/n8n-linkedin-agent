@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charging a customer only once</title>
+<meta name="description" content="Two webhooks for one payment, one credit. The SQL and a replay test against real Postgres 16.">
+<link rel="canonical" href="https://rajdeep564.github.io/n8n-linkedin-agent/payment-journal/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="n8n-linkedin-agent">
+<meta property="og:url" content="https://rajdeep564.github.io/n8n-linkedin-agent/payment-journal/">
+<meta property="og:title" content="Charging a customer only once">
+<meta property="og:description" content="Two webhooks for one payment, one credit. The SQL and a replay test against real Postgres 16.">
+<meta property="og:image" content="https://rajdeep564.github.io/n8n-linkedin-agent/og-payment-journal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Charging a customer only once">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Charging a customer only once">
+<meta name="twitter:description" content="Two webhooks for one payment, one credit. The SQL and a replay test against real Postgres 16.">
+<meta name="twitter:image" content="https://rajdeep564.github.io/n8n-linkedin-agent/og-payment-journal.png">
+<style>
+body{margin:0;background:#E4D8B8;font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1E2542}
+main{max-width:760px;margin:40px auto;background:#F0F4E4;border:2px solid #1E2542;padding:40px}
+h1{font-size:40px;line-height:1.1;margin:0 0 18px} h1 span{color:#3F6B25}
+img{width:100%;border:1px solid #1E2542;margin:12px 0 20px}
+.btn{display:inline-block;margin:6px 10px 6px 0;padding:12px 18px;background:#1E2542;color:#F0F4E4;text-decoration:none;font-weight:600}
+.btn.alt{background:none;color:#1E2542;border:2px solid #1E2542}
+code{background:#E4D8B8;padding:1px 5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Charging a customer <span>only once.</span></h1>
+  <img src="https://rajdeep564.github.io/n8n-linkedin-agent/og-payment-journal.png" alt="Charging a customer only once">
+  <p>Stripe charged the card, but checkout never saw the response. A retry and a re-delivered webhook can credit the same payment twice. The fix is a business key, <code>UNIQUE (order_id, effect_kind)</code>, with the ledger row, balance update and outbox row committed together.</p>
+  <p>The replay test runs the failure cases against a disposable Postgres 16 container: 6/6 pass.</p>
+  <p>
+    <a class="btn" href="https://github.com/rajdeep564/n8n-linkedin-agent/tree/main/carousel-phase1">SQL + replay test</a>
+    <a class="btn alt" href="https://rajdeep564.github.io/n8n-linkedin-agent/">The agent behind it</a>
+  </p>
+</main>
+</body>
+</html>
