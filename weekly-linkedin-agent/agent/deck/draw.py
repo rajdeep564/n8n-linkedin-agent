@@ -9,7 +9,7 @@ SPACE, INTER, MONO = "Space", "Inter", "Jet"
 FONTS = Path(__file__).resolve().parents[1] / "fonts"
 
 STATUS_INK = {"ok": NAVY, "info": NAVY, "retry": NAVY, "success": GREEN, "fail": TERRA}
-TAG_STYLE = {"local": (SAND, NAVY), "provider": (PAPER, GREEN), "event": (SAND, BROWN)}
+TAG_STYLE = {"local": (SAND, NAVY), "provider": (PAPER, GREEN), "event": (SAND, BROWN), "fail": (PAPER, TERRA)}
 LANES = [205, 540, 882]
 
 
@@ -68,7 +68,7 @@ class Canvas:
         fonts = "".join("@font-face{font-family:" + a + ";src:url('" + (FONTS / f).as_uri() + "');font-weight:100 900;}"
                         for a, f in [(SPACE, "SpaceGrotesk.ttf"), (INTER, "Inter.ttf"), (MONO, "JetBrainsMono.ttf")])
         return ('<!doctype html><html lang="en"><meta charset="utf-8"><title>' + escape(title) + '</title><style>' + fonts +
-                '*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px}svg{display:block}</style>'
+                '*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1350px}svg{display:block}text{font-variant-ligatures:none}</style>'
                 '<svg data-slide="" xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">'
                 + "".join(self.parts) + '</svg></html>')
 

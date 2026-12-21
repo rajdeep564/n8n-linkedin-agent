@@ -1,0 +1,348 @@
+{
+ "id": "payment-journal-poison-rows",
+ "title": "One bad row: parking poison messages",
+ "series": "Payment Journal",
+ "topic": "Outbox poison rows: backoff, parking and cleanup in Postgres",
+ "spine": {
+  "incident": "One receipt kept failing. Three more waited behind it.",
+  "hook_terms": [
+   "receipt",
+   "failing",
+   "behind"
+  ],
+  "cta_question": "When one message can never succeed, do you park it or drop it?",
+  "my_take_prompt": "How many attempts before you'd park a row, and why?"
+ },
+ "evidence": {
+  "P4": {
+   "claim": "With SKIP LOCKED, selected rows that cannot be locked immediately are skipped. This avoids lock contention with multiple consumers of a queue-like table.",
+   "url": "https://www.postgresql.org/docs/16/sql-select.html#SQL-FOR-UPDATE-SHARE",
+   "retrieved": "2026-12-21"
+  },
+  "P6": {
+   "claim": "An UPDATE or DELETE does not immediately remove the old row version. VACUUM reclaims the space later.",
+   "url": "https://www.postgresql.org/docs/16/routine-vacuuming.html",
+   "retrieved": "2026-12-21"
+  },
+  "P7": {
+   "claim": "A partial index is built over a subset of a table defined by a predicate, and only holds entries for matching rows.",
+   "url": "https://www.postgresql.org/docs/16/indexes-partial.html",
+   "retrieved": "2026-12-21"
+  },
+  "Q1": {
+   "claim": "A dead-letter queue isolates messages that could not be processed, so you can find out why. maxReceiveCount sets how many receives happen before a message moves there.",
+   "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html",
+   "retrieved": "2026-12-21"
+  },
+  "B1": {
+   "claim": "Exponential backoff multiplies the wait by a constant after each attempt, up to a maximum.",
+   "url": "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/",
+   "retrieved": "2026-12-21"
+  }
+ },
+ "claims": [
+  {
+   "id": "T1",
+   "fact": "part-2 relay, poison row first: 10 loops, row 1 failed 10 times, emails for the 3 rows behind it=0",
+   "source": "test-output.txt",
+   "run_at": "2026-12-21T12:06:11"
+  },
+  {
+   "id": "T2",
+   "fact": "row 1 failed 5 times and was parked; rows [2, 3, 4] were emailed while it was backing off; relay order 1:500 2:ok 3:ok 4:ok 1:500 1:500 1:500 1:500",
+   "source": "test-output.txt",
+   "run_at": "2026-12-21T12:06:11"
+  },
+  {
+   "id": "T3",
+   "fact": "replay after the fix: row 1 sent, emails=1",
+   "source": "test-output.txt",
+   "run_at": "2026-12-21T12:06:11"
+  },
+  {
+   "id": "T4",
+   "fact": "purge: deleted=2000 in 4 batches of 500; outbox 2004 -> 4; ledger 2004 -> 2004",
+   "source": "test-output.txt",
+   "run_at": "2026-12-21T12:06:11"
+  }
+ ],
+ "spec_updated": "2026-12-21T11:50:00",
+ "slides": [
+  {
+   "layout": "cover",
+   "heading": [
+    "One bad row."
+   ],
+   "lead": [
+    "One receipt kept failing.",
+    "Three more waited behind it."
+   ],
+   "tags": [
+    [
+     "ROW 1",
+     "HTTP 500",
+     "fail"
+    ],
+    [
+     "ROWS 2-4",
+     "waiting",
+     "local"
+    ]
+   ],
+   "flow": {
+    "from": "Relay",
+    "to": "Receipts",
+    "label": "HTTP 500, again",
+    "status": "fail"
+   },
+   "footer": "Park it, keep going.",
+   "evidence": [
+    "T1"
+   ]
+  },
+  {
+   "layout": "links",
+   "heading": [
+    "Stuck in front."
+   ],
+   "lead": [
+    "Part 2's relay always takes the oldest row."
+   ],
+   "links": [
+    [
+     "FRONT OF THE QUEUE",
+     [
+      "row 1",
+      "fail"
+     ],
+     "HTTP 500",
+     [
+      "retry",
+      "local"
+     ],
+     "fail"
+    ],
+    [
+     "BEHIND IT",
+     [
+      "rows 2-4",
+      "local"
+     ],
+     "never claimed",
+     [
+      "0 emails",
+      "fail"
+     ],
+     "fail"
+    ]
+   ],
+   "takeaway": [
+    "10 loops. 10 failures. 0 emails."
+   ],
+   "evidence": [
+    "T1"
+   ]
+  },
+  {
+   "layout": "sequence",
+   "heading": [
+    "Fail it.",
+    "Move on."
+   ],
+   "lead": [
+    "A failed row backs off. The next row goes."
+   ],
+   "lanes": [
+    "Postgres",
+    "Relay",
+    "Receipts"
+   ],
+   "messages": [
+    {
+     "from": 1,
+     "to": 0,
+     "label": "claim row 1",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "send row 1",
+     "status": "ok"
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "500 · failed",
+     "status": "fail"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "retry in 100 ms",
+     "status": "retry"
+    },
+    {
+     "from": 1,
+     "to": 0,
+     "label": "claim row 2",
+     "status": "ok"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "label": "send row 2",
+     "status": "ok"
+    },
+    {
+     "from": 2,
+     "to": 1,
+     "label": "emailed",
+     "status": "success"
+    }
+   ],
+   "footer": [
+    "EMAILS WHILE ROW 1 WAITED",
+    "3"
+   ],
+   "evidence": [
+    "P4",
+    "B1",
+    "T2"
+   ]
+  },
+  {
+   "layout": "code",
+   "heading": [
+    "Count, back off,",
+    "then park."
+   ],
+   "lead": [
+    "mark_failed · PostgreSQL"
+   ],
+   "code": [
+    "UPDATE outbox",
+    "   SET attempts = attempts + 1,",
+    "       last_error = p_error,",
+    "       next_try_at = now()",
+    "           + p_base * 2 ^ attempts,",
+    "       parked_at = CASE",
+    "           WHEN attempts + 1 >= p_max",
+    "           THEN now() END",
+    " WHERE ledger_id = p_id"
+   ],
+   "key_line": "WHEN attempts + 1 >= p_max",
+   "source": "poison.sql",
+   "label": "ON EVERY FAILURE",
+   "takeaway": [
+    "The wait doubles each attempt.",
+    "On attempt 5 the row is parked."
+   ],
+   "evidence": [
+    "B1",
+    "Q1"
+   ]
+  },
+  {
+   "layout": "decision",
+   "heading": [
+    "Every failure"
+   ],
+   "lead": [
+    "Relay · per failed delivery"
+   ],
+   "branches": [
+    [
+     "Attempts 1-4",
+     "Back off, doubling the wait.",
+     false
+    ],
+    [
+     "Attempt 5",
+     "Park it with its last error.",
+     true
+    ],
+    [
+     "Cause fixed",
+     "Replay it. Still one email.",
+     false
+    ]
+   ],
+   "takeaway": [
+    "A parked row waits for a human."
+   ],
+   "evidence": [
+    "Q1",
+    "T2",
+    "T3"
+   ]
+  },
+  {
+   "layout": "rows",
+   "heading": [
+    "Then clean up."
+   ],
+   "lead": [
+    "Every mark_sent leaves a dead row version."
+   ],
+   "rows": [
+    [
+     "Sent, 7+ days old",
+     "Delete in batches of 500."
+    ],
+    [
+     "Parked",
+     "Keep until replayed."
+    ],
+    [
+     "Ledger",
+     "Never touched: it's the audit trail."
+    ]
+   ],
+   "takeaway": [
+    "2,000 rows purged. Ledger unchanged."
+   ],
+   "evidence": [
+    "P6",
+    "P7",
+    "T4"
+   ]
+  },
+  {
+   "layout": "checklist",
+   "heading": [
+    "Poison it."
+   ],
+   "lead": [
+    "PostgreSQL 16 · real processes"
+   ],
+   "results": [
+    [
+     "Poison row, 5 failures",
+     "parked",
+     false
+    ],
+    [
+     "Rows behind it",
+     "3 emails",
+     true
+    ],
+    [
+     "Replay after the fix",
+     "1 email",
+     false
+    ]
+   ],
+   "closing": [
+    "Retry the hiccups.",
+    "Park the poison."
+   ],
+   "footer": "Nothing stuck.",
+   "evidence": [
+    "T2",
+    "T3"
+   ]
+  }
+ ],
+ "caption": "One receipt kept failing, and three more were stuck behind it.\n\nLast week's outbox post got great comments about poison messages and who cleans up the old rows. So I tested both on real Postgres.\n\nPart 2's relay always grabs the oldest unsent row. When that row fails every time:\n→ 10 loops, 10 failures, 0 emails for the rows behind it\n\nThe fix:\n→ a failed row backs off, and the wait doubles each attempt\n→ the relay moves on to the next row that's due\n→ after 5 failures the row is parked, with its last error saved\n\nRows 2, 3 and 4 were emailed while row 1 was backing off. Row 1 got parked. After the fix, one replay sent exactly one email.\n\nCleanup: old sent rows go in batches of 500. 2,000 purged, ledger untouched, because the ledger is the audit trail.\n\n[MY TAKE] How many attempts before I'd park a row, and why: ______\n\nWhen one message can never succeed, do you park it or drop it?\n\n#PostgreSQL #OutboxPattern #DeadLetterQueue #Idempotency"
+}

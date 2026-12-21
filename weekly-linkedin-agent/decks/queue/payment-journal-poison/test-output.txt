@@ -1,0 +1,7 @@
+PostgreSQL 16.14 (Debian 16.14-1.pgdg13+1) | isolated disposable Docker container | max_attempts=5 base_delay=100 milliseconds
+DEMO part-2 relay, poison row first: 10 loops, row 1 failed 10 times, emails for the 3 rows behind it=0
+PASS backoff + park: row 1 failed 5 times and was parked (last_error=HTTP 500: template render failed); rows [2, 3, 4] were emailed while it was backing off; emails=3
+RELAY ORDER 1:500 2:ok 3:ok 4:ok 1:500 1:500 1:500 1:500
+PASS replay after the fix: row 1 sent, emails=1
+PASS purge sent rows older than 7 days: deleted=2000 in 4 batches of 500; outbox 2004 -> 4 (recent rows kept); ledger 2004 -> 2004 (untouched)
+CLEANUP disposable container removed
